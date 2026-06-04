@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC Weekend Guide — LES, East Village &amp; Beyond</title>
+<style>
+  :root {
+    --bg: #fafaf8;
+    --bg2: #f3f2ee;
+    --bg3: #ffffff;
+    --text: #1a1a18;
+    --text2: #5a5a56;
+    --text3: #9a9a94;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --accent: #1a1a18;
+    --info-bg: #e6f1fb;
+    --info-text: #0c447c;
+    --warn-bg: #faeeda;
+    --warn-text: #854f0b;
+    --success-bg: #eaf3de;
+    --success-text: #3b6d11;
+    --danger-bg: #fcebeb;
+    --danger-text: #a32d2d;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #18181a; --bg2: #222224; --bg3: #1e1e20;
+      --text: #f0f0ec; --text2: #a0a09c; --text3: #606060;
+      --border: rgba(255,255,255,0.1); --border2: rgba(255,255,255,0.18);
+      --accent: #f0f0ec;
+      --info-bg: #0c2a4a; --info-text: #85b7eb;
+      --warn-bg: #3a2a10; --warn-text: #ef9f27;
+      --success-bg: #1a2e0a; --success-text: #97c459;
+      --danger-bg: #2a1010; --danger-text: #f09595;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  header {
+    padding: 3rem 2rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+    border-bottom: 0.5px solid var(--border);
+  }
+  header h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.4rem;
+  }
+  header p { color: var(--text2); font-size: 14px; }
+  .main { max-width: 900px; margin: 0 auto; padding: 1.5rem 2rem 4rem; }
+
+  /* Neighborhood explainer */
+  .nbhd-toggle {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text3);
+    cursor: pointer; user-select: none;
+    padding: 0.75rem 0; border-bottom: 0.5px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .nbhd-panel {
+    background: var(--bg2);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .nbhd-panel h3 { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); margin-bottom: 1rem; }
+  .nbhd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .nbhd-item { }
+  .nbhd-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .nbhd-desc { font-size: 12px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
+
+  /* Filters */
+  .filter-section { margin-bottom: 1rem; }
+  .filter-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text3); margin-bottom: 8px; font-weight: 500; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter-btn {
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 0.5px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text2);
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* Section label */
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text3);
+    margin: 2rem 0 0.75rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 0.5px; background: var(--border);
+  }
+
+  /* Cards */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .place-card {
+    background: var(--bg3);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    transition: border-color 0.12s, transform 0.12s;
+    position: relative;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .place-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .place-card.pinned { border: 1.5px solid var(--info-text); }
+  .pin-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--info-bg); color: var(--info-text);
+    font-size: 10px; padding: 2px 7px; border-radius: 8px; font-weight: 600;
+  }
+  .card-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .card-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 16px;
+    background: var(--bg2);
+  }
+  .card-name { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .card-address { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 9px; font-weight: 500;
+  }
+  .badge-day { background: var(--info-bg); color: var(--info-text); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .badge-success { background: var(--success-bg); color: var(--success-text); }
+  .badge-closed { background: var(--danger-bg); color: var(--danger-text); }
+  .badge-type { background: var(--bg2); color: var(--text2); }
+  .card-hours { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+  .card-note { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .card-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; color: var(--info-text);
+    text-decoration: none; margin-top: 8px;
+    font-weight: 500;
+  }
+  .card-link:hover { text-decoration: underline; }
+  .card-link svg { width: 10px; height: 10px; }
+
+  .no-results {
+    padding: 3rem; text-align: center; color: var(--text3); font-size: 14px;
+    grid-column: 1 / -1;
+  }
+
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 1.5rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 2rem 1rem 1.5rem; }
+    .main { padding: 1rem 1rem 3rem; }
+    header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NYC Weekend Guide</h1>
+  <p>LES · East Village · West Village · Chelsea · Midtown — bares, restaurantes, librerías, vinilos &amp; más</p>
+</header>
+
+<div class="main">
+
+  <div class="nbhd-toggle" onclick="toggleNbhd(this)">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    ¿Dónde queda cada barrio?
+    <span class="arr">▼</span>
+  </div>
+
+  <div class="nbhd-panel" id="nbhd-panel">
+    <h3>Orientación por barrio</h3>
+    <div class="nbhd-grid" id="nbhd-grid"></div>
+  </div>
+
+  <div class="filter-section">
+    <div class="filter-label">Tipo de lugar</div>
+    <div class="filter-row" id="type-filters"></div>
+  </div>
+  <div class="filter-section" style="margin-bottom:1.5rem">
+    <div class="filter-label">Día</div>
+    <div class="filter-row" id="day-filters"></div>
+  </div>
+
+  <div id="output"></div>
+</div>
+
+<footer>
+  Guía actualizada junio 2026 · Verifica horarios antes de ir, especialmente en días festivos.
+</footer>
+
+<script>
+const NEIGHBORHOODS = [
+  { name: "Times Square / Hell's Kitchen", desc: "Zona de hoteles. 42nd–57th St, lado oeste. Turístico pero con vida local en 9th Ave. Kinokuniya y All'Antico Vinaio están aquí." },
+  { name: "Midtown", desc: "Centro de Manhattan. Bryant Park, MoMA, 5th Ave. WatchHouse, MoMA." },
+  { name: "Chelsea", desc: "Al sur de Hell's Kitchen, lado oeste. Galerías de arte, High Line. Aquí está L'Space Gallery (W 19th St)." },
+  { name: "Hudson Yards", desc: "Al oeste de Chelsea, junto al Hudson. El Vessel, High Line. L'Oréal y otras empresas grandes tienen oficinas aquí." },
+  { name: "West Village", desc: "Calles adoquinadas, bares íntimos, restaurantes de barrio. Sip & Guzzle en Cornelia St. Aquí termina el Pride March (Stonewall Inn)." },
+  { name: "East Village", desc: "Bohemio, rock, carnitas, vinilos, librerías. Death & Co, Carnitas Ramirez, A-1 Records, Ergot Records. Al norte del LES." },
+  { name: "LES (Lower East Side)", desc: "Al sur del East Village. Attaboy, Astor Wines, Katz's, Copper & Oak. La zona central para un día de bares y tiendas." },
+  { name: "NoHo / Union Square", desc: "Entre el LES y Midtown. Strand Bookstore en Broadway." },
+];
+
+const PLACES = [
+  {
+    name: "Carnitas Ramirez", type: "restaurante", neighborhood: "East Village",
+    days: ["sábado", "domingo"], icon: "🌮",
+    hours: "Mié–Vie 12–9pm, Sáb 12–10pm, Dom 12–9pm. CERRADO lun y mar.",
+    note: "$5/taco. Carnitas estilo Michoacán puras y duras. 10 cortes: lengua, trompa, maciza, buche, cuero y más. Walk-in. Bib Gourmand.",
+    pinned: true,
+    url: "https://www.carnitasramirez.com",
+    address: "210 E 3rd St, East Village",
+    closed_days: ["lunes"]
+  },
+  {
+    name: "Attaboy", type: "bar", neighborhood: "LES",
+    days: ["sábado", "domingo", "lunes"], icon: "🍸",
+    hours: "Todos los días 5pm–3am",
+    note: "Sin menú, sin señal afuera. Le dices al bartender qué sabores te gustan y te crean algo a medida. Fundado por los bartenders de Milk & Honey. Inventaron el Penicillin y el Paper Plane. Walk-in o OpenTable.",
+    pinned: true,
+    url: "https://attaboy.us/nyc/",
+    address: "134 Eldridge St, LES"
+  },
+  {
+    name: "Sip & Guzzle", type: "bar", neighborhood: "West Village",
+    days: ["sábado", "domingo"], icon: "🍔",
+    hours: "Todos los días 4pm–1/2am. Guzzle abre 4pm, Sip 5pm.",
+    note: "#1 Norteamérica 2026. La burger A5 Wagyu, solo 12 por noche — llegar a las 4pm para agarrarla. Guzzle (arriba): pub animado, walk-in en la barra. Sip (abajo): coctelería japonesa formal, reserva via Resy (ventana 10 días).",
+    pinned: true,
+    url: "https://www.sipandguzzlenyc.com",
+    address: "29 Cornelia St, West Village"
+  },
+  {
+    name: "Astor Wines & Spirits", type: "licorería", neighborhood: "NoHo",
+    days: ["sábado", "domingo", "lunes"], icon: "🥃",
+    hours: "Lun–Sáb 9am–9pm, Dom 11am–7pm",
+    note: "Institución desde 1946, employee-owned. Especialidad en craft spirits, sake y vinos. Tastings gratuitos semanales. A pasos de Attaboy.",
+    url: "https://www.astorwines.com",
+    address: "399 Lafayette St, NoHo"
+  },
+  {
+    name: "L'Space Gallery — Leonora Carrington", type: "galería", neighborhood: "Chelsea",
+    days: ["sábado"], icon: "🎨",
+    hours: "Mar–Sáb 11am–6pm. CERRADO domingos y lunes. Booth de tarot: mar–sáb 4–6pm.",
+    note: "Shape of Dreams: esculturas de Leonora Carrington en cera perdida, joyería de oro y un booth de tarot interactivo. Faceta casi desconocida de la artista. Hasta julio 25, 2026. Ir el sábado — el lunes está cerrado.",
+    pinned: true,
+    url: "https://www.lspacegallery.com",
+    address: "524 W 19th St, Chelsea",
+    closed_days: ["domingo", "lunes"]
+  },
+  {
+    name: "Death & Co", type: "bar", neighborhood: "East Village",
+    days: ["sábado"], icon: "🍸",
+    hours: "Todos los días, abre ~5pm",
+    note: "Referente de la coctelería craft en NYC. Copa temprana el sábado antes de que se llene. El Pride weekend lo pone imposible de noche.",
+    url: "https://www.deathco.com",
+    address: "433 E 6th St, East Village"
+  },
+  {
+    name: "Amor & Amargo", type: "bar", neighborhood: "East Village",
+    days: ["sábado", "domingo"], icon: "🍸",
+    hours: "Mar–Dom 4pm–12am. CERRADO lunes.",
+    note: "El bar de amargos y bitters más serio de NYC. Especializado en amaro, fernet y bitter spirits. Parada rápida si andas por el East Village.",
+    url: "https://www.amoryamargo.com",
+    address: "443 E 6th St, East Village",
+    closed_days: ["lunes"]
+  },
+  {
+    name: "Copper & Oak", type: "bar", neighborhood: "LES",
+    days: ["sábado", "domingo", "lunes"], icon: "🥃",
+    hours: "Todos los días 5pm–late",
+    note: "Tiny bar con whiskies raros, single malts y small-batch bourbons. Del mismo universo que Brandy Library pero más pequeño e íntimo. Walk-in.",
+    url: "https://www.copperandoaknyc.com",
+    address: "157 Allen St, LES"
+  },
+  {
+    name: "Martiny's", type: "bar", neighborhood: "Gramercy",
+    days: ["sábado", "lunes"], icon: "🍸",
+    hours: "Mar–Dom, abre 5pm",
+    note: "#15 Norteamérica 2025. Fundado por el bartender de Angel's Share. Formato omakase de cocteles — 8 pasos ordenados como cursos. Grand Martiny: gin, jerez, oporto, cognac, elderflower. $25–30/coctel.",
+    url: "https://www.martinysnyc.com",
+    address: "28 E 28th St, Gramercy"
+  },
+  {
+    name: "A-1 Records", type: "vinilos", neighborhood: "East Village",
+    days: ["sábado", "domingo", "lunes"], icon: "🎵",
+    hours: "Todos los días",
+    note: "Institución del East Village. Funk, R&B, hip-hop, punk, jazz. Precios razonables, muchos singles bajo $10, CDs 2x$5.",
+    url: "https://www.a1records.com",
+    address: "439 E 6th St, East Village"
+  },
+  {
+    name: "Ergot Records", type: "vinilos", neighborhood: "East Village",
+    days: ["sábado", "domingo", "lunes"], icon: "🎵",
+    hours: "Todos los días, abre mediodía",
+    note: "Minimalista y curado con criterio. Jazz y new wave principalmente. Encuentras cosas que no sabías que buscabas.",
+    address: "East Village"
+  },
+  {
+    name: "Stranded Records NYC", type: "vinilos", neighborhood: "LES",
+    days: ["sábado", "domingo", "lunes"], icon: "🎵",
+    hours: "Todos los días",
+    note: "Rock, punk y música internacional. Bueno para encontrar cosas más difíciles de ubicar.",
+    address: "LES"
+  },
+  {
+    name: "Strand Bookstore", type: "librería", neighborhood: "Union Square",
+    days: ["sábado", "domingo", "lunes"], icon: "📚",
+    hours: "Lun–Sáb 9:30am–10:30pm, Dom 11am–10:30pm",
+    note: "18 millas de libros nuevos, usados y raros. La librería más grande de NYC. Sección de arte increíble. Libros de ocasión desde $1 en las mesas de afuera.",
+    url: "https://www.strandbooks.com",
+    address: "828 Broadway, Union Square"
+  },
+  {
+    name: "Mast Books", type: "librería", neighborhood: "East Village",
+    days: ["sábado", "domingo", "lunes"], icon: "📚",
+    hours: "Todos los días 12–8pm",
+    note: "Pequeña y curada con criterio. Arte, fotografía, literatura. Cada libro fue elegido con intención.",
+    url: "https://www.mastbooks.com",
+    address: "66 Avenue A, East Village"
+  },
+  {
+    name: "Bonnie Slotnick Cookbooks", type: "librería", neighborhood: "East Village",
+    days: ["sábado", "domingo"], icon: "📚",
+    hours: "Mar–Dom 12–6pm. CERRADO lunes.",
+    note: "Libros de cocina vintage y raros. Tiene cocina regional mexicana imposible de encontrar en otro lado — Oaxaca, Jalisco, Sonora. Peligroso para el presupuesto.",
+    url: "https://bonnieslotnickcookbooks.com",
+    address: "28 E 2nd St, East Village",
+    closed_days: ["lunes"]
+  },
+  {
+    name: "Kinokuniya", type: "librería", neighborhood: "Midtown",
+    days: ["sábado", "domingo", "lunes"], icon: "📚",
+    hours: "Lun–Dom 10am–8pm",
+    note: "Librería japonesa flagship junto a Bryant Park. Arte, diseño, manga, objetos únicos. A 5 min de la zona de hoteles en Midtown.",
+    url: "https://usa.kinokuniya.com",
+    address: "1073 6th Ave, Midtown (junto a Bryant Park)"
+  },
+  {
+    name: "Book Club Bar", type: "librería", neighborhood: "East Village",
+    days: ["sábado", "domingo", "lunes"], icon: "📚",
+    hours: "Todos los días desde mediodía",
+    note: "Librería + bar de vinos + café en un mismo espacio. Puedes quedarte horas. Perfecto para un lunes tranquilo.",
+    url: "https://www.bookclubbar.com",
+    address: "197 E 3rd St, East Village"
+  },
+  {
+    name: "Katz's Delicatessen", type: "restaurante", neighborhood: "LES",
+    days: ["sábado", "domingo", "lunes"], icon: "🥪",
+    hours: "Lun–Vie 8am–11pm, Sáb–Dom abre medianoche",
+    note: "Desde 1888. Pastrami on rye icónico. Para desayunar el lunes: bagel con lox ($20) o pastrami con huevo. También hot dogs ($7). El lugar de la escena de When Harry Met Sally.",
+    url: "https://katzsdelicatessen.com",
+    address: "205 E Houston St, LES"
+  },
+  {
+    name: "All'Antico Vinaio", type: "restaurante", neighborhood: "Hell's Kitchen",
+    days: ["sábado", "domingo", "lunes"], icon: "🥪",
+    hours: "Todos los días 11am–10pm",
+    note: "Sándwiches florentinos en schiacciata (focaccia toscana). El New Yorker: roast beef, arúgula, crema de porcini, $18 — alcanza para dos. Auténticamente bueno. Llegar fuera de horas pico.",
+    url: "https://allanticovinaio.com",
+    address: "729 8th Ave, Hell's Kitchen"
+  },
+  {
+    name: "MoMA", type: "museo", neighborhood: "Midtown",
+    days: ["sábado", "domingo", "lunes"], icon: "🖼️",
+    hours: "Lun 10:30am–5:30pm. El Met cierra los lunes — MoMA es la alternativa.",
+    note: "Arte moderno del más alto nivel. $30 entrada. Marcel Duchamp, Picasso, Warhol, Basquiat. Tienda de diseño imprescindible. A 15 min caminando de la zona de hoteles.",
+    url: "https://www.moma.org",
+    address: "11 W 53rd St, Midtown"
+  },
+  {
+    name: "The Vessel / Hudson Yards", type: "otro", neighborhood: "Hudson Yards",
+    days: ["sábado", "domingo", "lunes"], icon: "🏗️",
+    hours: "Todos los días 11am–7pm. Comprar tickets online.",
+    note: "Reabrió febrero 2026. 150 pies de altura, 154 tramos de escaleras, vistas al Hudson y al skyline. La High Line está a pasos — buena forma de caminar de regreso a Midtown. Reservar ticket en advance.",
+    url: "https://www.hudsonyardsnewyork.com/discover/vessel",
+    address: "Hudson Yards, West 34th St"
+  },
+  {
+    name: "Masseria Caffé", type: "café", neighborhood: "Midtown",
+    days: ["sábado", "domingo", "lunes"], icon: "☕",
+    hours: "Todos los días desde temprano",
+    note: "Auténtico italiano cerca de Times Square. Lavazza espresso, cornetto con Nutella. Ambiente europeo real. Para empezar el día sin caer en la trampa turística del vecindario.",
+    address: "Cerca de Times Square"
+  },
+  {
+    name: "WatchHouse", type: "café", neighborhood: "Midtown",
+    days: ["sábado", "domingo", "lunes"], icon: "☕",
+    hours: "Todos los días 7am–7pm aprox",
+    note: "UK transplant en 5th Ave. Diseño moderno y aireado, flat white de primer nivel, cardamom bun y blood orange Danish. Para sentarse a gusto con WiFi.",
+    url: "https://watchhouse.com/pages/new-york",
+    address: "5th Ave, Midtown"
+  },
+  {
+    name: "Ground Central Coffee", type: "café", neighborhood: "Hell's Kitchen",
+    days: ["sábado", "domingo", "lunes"], icon: "☕",
+    hours: "Lun–Vie 6:30am–7pm, Sáb–Dom 7:30am–6pm",
+    note: "El café donde trabaja la gente del barrio, no los turistas. WiFi fuerte, outlets, buen café. Para trabajar o matar tiempo cerca de los hoteles.",
+    address: "888 8th Ave, Hell's Kitchen"
+  },
+  {
+    name: "Mercury Lounge", type: "música en vivo", neighborhood: "LES",
+    days: ["sábado", "domingo"], icon: "🎸",
+    hours: "Varía según show. Revisar calendario en su web.",
+    note: "Indie emergente — los actos de hoy que serán famosos mañana. ~$15 cover. Sin pretensiones. A pasos de Attaboy. Revisar cartelera antes de ir.",
+    url: "https://www.mercuryloungenyc.com",
+    address: "217 E Houston St, LES"
+  },
+  {
+    name: "Pianos", type: "música en vivo", neighborhood: "LES",
+    days: ["sábado", "domingo"], icon: "🎸",
+    hours: "Todos los días desde 4pm, shows nocturnos",
+    note: "Dos rooms: showroom principal y upstairs lounge. Indie rock, booking ecléctico, actos emergentes. Walk-in. A pasos de Attaboy.",
+    url: "https://www.pianosnyc.com",
+    address: "158 Ludlow St, LES"
+  },
+];
+
+const TYPE_EMOJI = {
+  "bar": "🍸", "restaurante": "🍽️", "licorería": "🥃",
+  "galería": "🎨", "librería": "📚", "vinilos": "🎵",
+  "café": "☕", "museo": "🖼️", "música en vivo": "🎸", "otro": "📍"
+};
+
+const NBHD_ORDER = [
+  "Hell's Kitchen","Midtown","Chelsea","Hudson Yards",
+  "West Village","Gramercy","Union Square","NoHo",
+  "East Village","LES"
+];
+
+let activeType = "todos";
+let activeDay = "todos";
+
+function getTypes() {
+  return ["todos", ...Array.from(new Set(PLACES.map(p => p.type))).sort()];
+}
+
+function renderFilters() {
+  document.getElementById("type-filters").innerHTML =
+    getTypes().map(t =>
+      `<button class="filter-btn${t===activeType?' active':''}" onclick="setType('${t}')">${t==="todos"?"todos los tipos":t}</button>`
+    ).join('');
+  document.getElementById("day-filters").innerHTML =
+    ["todos","sábado","domingo","lunes"].map(d =>
+      `<button class="filter-btn${d===activeDay?' active':''}" onclick="setDay('${d}')">${d==="todos"?"todos los días":d}</button>`
+    ).join('');
+}
+
+function setType(t) { activeType=t; renderFilters(); renderPlaces(); }
+function setDay(d) { activeDay=d; renderFilters(); renderPlaces(); }
+
+function toggleNbhd(el) {
+  const panel = document.getElementById("nbhd-panel");
+  const arr = el.querySelector(".arr");
+  if(panel.style.display==="block") {
+    panel.style.display="none"; arr.textContent="▼";
+  } else {
+    panel.style.display="block"; arr.textContent="▲";
+  }
+}
+
+function renderNeighborhoodPanel() {
+  document.getElementById("nbhd-grid").innerHTML =
+    NEIGHBORHOODS.map(n =>
+      `<div class="nbhd-item"><div class="nbhd-name">${n.name}</div><div class="nbhd-desc">${n.desc}</div></div>`
+    ).join('');
+}
+
+function renderPlaces() {
+  const filtered = PLACES.filter(p => {
+    if(activeType!=="todos" && p.type!==activeType) return false;
+    if(activeDay!=="todos" && !p.days.includes(activeDay)) return false;
+    return true;
+  });
+
+  const byNbhd = {};
+  filtered.forEach(p => {
+    if(!byNbhd[p.neighborhood]) byNbhd[p.neighborhood]=[];
+    byNbhd[p.neighborhood].push(p);
+  });
+
+  const keys = [...NBHD_ORDER.filter(n=>byNbhd[n]),
+                 ...Object.keys(byNbhd).filter(n=>!NBHD_ORDER.includes(n))];
+
+  if(!filtered.length) {
+    document.getElementById("output").innerHTML =
+      '<p style="color:var(--text3);padding:2rem 0;text-align:center">No hay lugares con estos filtros.</p>';
+    return;
+  }
+
+  let html = '';
+  keys.forEach(nbhd => {
+    if(!byNbhd[nbhd]) return;
+    html += `<div class="section-label">📍 ${nbhd}</div><div class="cards-grid">`;
+    byNbhd[nbhd].forEach(p => {
+      const isPinned = p.pinned;
+      const isClosed = activeDay!=="todos" && p.closed_days && p.closed_days.includes(activeDay);
+      const dayBadges = p.days.map(d=>`<span class="badge badge-day">${d}</span>`).join('');
+      const closedAlert = isClosed ? `<span class="badge badge-closed">⚠ cerrado ${activeDay}</span>` : '';
+      const linkHtml = p.url
+        ? `<a href="${p.url}" target="_blank" rel="noopener" class="card-link">Sitio web <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>`
+        : '';
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' '+p.address)}`;
+
+      html += `
+      <div class="place-card${isPinned?' pinned':''}">
+        ${isPinned?'<div class="pin-badge">✓ en plan</div>':''}
+        <div class="card-top">
+          <div class="card-icon">${p.icon}</div>
+          <div>
+            <div class="card-name">${p.name}</div>
+            <div class="card-address"><a href="${mapsUrl}" target="_blank" rel="noopener" style="color:var(--text3);text-decoration:none;">${p.address}</a></div>
+          </div>
+        </div>
+        <div class="card-meta">
+          <span class="badge badge-type">${p.type}</span>
+          ${dayBadges}${closedAlert}
+        </div>
+        <div class="card-hours">⏱ ${p.hours}</div>
+        <div class="card-note">${p.note}</div>
+        ${linkHtml}
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  document.getElementById("output").innerHTML = html;
+}
+
+renderNeighborhoodPanel();
+renderFilters();
+renderPlaces();
+</script>
+</body>
+</html>
